@@ -24,7 +24,7 @@ class TestAtelier(unittest.TestCase):
     def setUp(self):
         dossier = tempfile.TemporaryDirectory()
         self.addCleanup(dossier.cleanup)
-        self.dossier = Path(dossier.name)
+        self.dossier = Path(dossier.name) / "workflows"
         self.a = bvaw.Atelier(self.dossier)
 
     def test_noms_de_fichiers(self):
@@ -43,7 +43,43 @@ class TestAtelier(unittest.TestCase):
         with self.assertRaises(bvaw.Refus) as refus:
             self.a.enregistrer(w["slug"], w)
         self.assertEqual(refus.exception.code, 409)
-        self.assertEqual(self.a.lire(w["slug"])["blocs"][0]["prompt"], "<role>")
+        self.assertEqual(self.a.lire(w["slug"])["blocs"][0]["prompt"], "")
+
+    def test_un_prompt_devient_un_fichier_relie(self):
+        w = workflow()
+        w["blocs"] = [{**BLOC, "nom": "Été", "fichiers": ["a.py"]}, {**BLOC, "id": "b2", "nom": "Été"}]
+        slug = self.a.creer(w)["slug"]
+        exports = self.dossier.parent / "exports" / slug
+        fichiers = lambda n: self.a.lire(slug)["blocs"][n].get("fichiers")
+        self.a.modifier(slug, "b1", {"prompt": "<role>é"})
+        self.assertEqual((fichiers(0), self.a.lire(slug)["blocs"][0]["prompt"]), ([".b-vaw/ete.md", "a.py"], ""))
+        self.assertEqual(self.a.lire_fichier(slug, ".b-vaw/ete.md")["texte"], "<role>é")
+        self.a.modifier(slug, "b2", {"prompt": "autre"})  # même nom de bloc : l'autre fichier n'est pas écrasé
+        self.assertEqual(fichiers(1), [".b-vaw/ete-2.md"])
+        self.a.modifier(slug, "b1", {"prompt": "corrigé"})
+        self.assertEqual((fichiers(0), len(list(exports.iterdir()))), ([".b-vaw/ete.md", "a.py"], 2))
+        (exports / "deja.md").write_text("fait par Claude\n", encoding="utf-8")
+        self.a.modifier(slug, "b2", {"prompt": "fait par Claude"})
+        self.assertEqual(fichiers(1), [".b-vaw/deja.md"])
+        w = self.a.lire(slug)
+        w["blocs"][0]["fichiers"].append(".b-vaw/../../workflows/x.json")
+        self.a.enregistrer(slug, w)
+        with self.assertRaises(bvaw.Refus):
+            self.a.lire_fichier(slug, ".b-vaw/../../workflows/x.json")
+
+    def test_un_script_devient_un_fichier_python(self):
+        w = workflow()
+        w["blocs"] = [{**BLOC, "type": "script", "nom": "2b. Mon tri", "fichiers": [".b-vaw/fiche.md", "a.py"]}, {**BLOC, "id": "b2", "type": "agent"}]
+        slug = self.a.creer(w)["slug"]
+        for bloc, champs in (("b1", {"prompt": "une fiche"}), ("b1", {"code": "ceci n'est pas du code"}), ("b2", {"code": "x = 1"})):
+            with self.assertRaises(bvaw.Refus):
+                self.a.modifier(slug, bloc, champs)
+        self.a.modifier(slug, "b1", {"code": "x = 1\n"})
+        self.assertEqual(self.a.lire(slug)["blocs"][0]["fichiers"], [".b-vaw/mon_tri.py", "a.py"])
+        self.a.modifier(slug, "b1", {"code": "x = 2\n"})
+        self.assertEqual(self.a.lire(slug)["blocs"][0]["fichiers"], [".b-vaw/mon_tri.py", "a.py"])
+        self.assertEqual(self.a.lire_fichier(slug, ".b-vaw/mon_tri.py")["texte"], "x = 2\n")
+        self.assertNotIn("code", self.a.lire(slug)["blocs"][0])
 
     def test_champ_inconnu_refuse(self):
         w = self.a.creer(workflow())

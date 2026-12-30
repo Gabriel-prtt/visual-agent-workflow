@@ -132,7 +132,7 @@ function lignes(texte, large, police, max) {
   return gardees;
 }
 const enBrainstorm = (id) => [etat.en_cours, ...etat.file].some((d) => d?.type === "brainstorm" && d.bloc === id && d.workflow === w.slug);
-const statut = (x) => enBrainstorm(x.id) ? "en brainstorm" : x.prompt.trim() ? "prêt" : x.fichiers?.length ? "déjà codé" : x.objectif.trim() ? "à brainstormer" : "à remplir";
+const statut = (x) => enBrainstorm(x.id) ? "en brainstorm" : L.estPret(x) ? "prêt" : x.fichiers?.length ? "déjà codé" : x.objectif.trim() ? "à brainstormer" : "à remplir";
 
 const nomCourt = (chemin) => chemin.split("/").at(-1);
 function dessinFichiers(x, gauche, bas, l, c) {
@@ -330,11 +330,11 @@ function panneauBloc(x) {
     ${script ? "" : `<div class="duo"><div><label for="c-modele">Modèle</label><select id="c-modele" data-champ="modele">${Object.entries(MODELES).map(([v, n]) => `<option value="${v}" ${x.modele === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
     <div>${champ("nombre", "Copies", x.nombre, 'type="number" min="1" max="20"')}</div></div>`}
     ${zone("brief", "Ton brief <small>(lâche tout ici)</small>", x.brief, "Ce qu'il va faire, ce qu'il doit respecter, ce qu'il ne doit jamais faire…")}
-    <div class="actions"><button class="fort" data-demande="brainstorm" ${s === "en brainstorm" ? "disabled" : ""}>${s === "en brainstorm" ? "Brainstorm en cours dans le chat" : x.prompt.trim() ? "Reprendre le brainstorm" : "Lancer le brainstorm"}</button></div>
+    <div class="actions"><button class="fort" data-demande="brainstorm" ${s === "en brainstorm" ? "disabled" : ""}>${s === "en brainstorm" ? "Brainstorm en cours dans le chat" : L.estPret(x) ? "Reprendre le brainstorm" : "Lancer le brainstorm"}</button></div>
     <div class="actions" id="zone-suivant">${boutonSuivant(x)}</div>
-    ${zone("prompt", script ? "Fiche du script" : "Prompt final", x.prompt, "Claude l'écrit ici après le brainstorm.")}
+    ${x.prompt.trim() ? zone("prompt", script ? "Ancienne fiche du script" : "Prompt final", x.prompt, "") : ""}
     <label for="c-chemin">Fichiers <small>(clique pour les voir)</small></label>
-    <ul class="fichiers">${(x.fichiers || []).map((f) => `<li><button data-voir="${esc(f)}" title="${esc(f)}">${esc(nomCourt(f))}</button><button data-oter="${esc(f)}" aria-label="Ne plus relier ${esc(f)}">×</button></li>`).join("")}</ul>
+    <ul class="fichiers">${(x.fichiers || []).map((f) => `<li><button data-voir="${esc(f)}" title="${esc(f)}">${esc(nomCourt(f))}</button><button data-oter="${esc(f)}" aria-label="Ne plus relier ${esc(f)}">×</button></li>`).join("") || `<li>Claude ajoute ${script ? "le fichier Python" : "le fichier de l'agent"} ici après le brainstorm.</li>`}</ul>
     <input id="c-chemin" placeholder="Colle un chemin, puis Entrée">
     <div class="actions"><button id="supprimer" class="danger">Supprimer le bloc</button></div>`;
 }

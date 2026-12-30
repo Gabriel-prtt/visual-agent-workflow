@@ -7,6 +7,8 @@ export const TYPES = {
   script: { nom: "Script Python", l: 208, h: 84, aide: "Calculs et tris exacts, sans IA" },
   resultat: { nom: "Résultat", l: 112, h: 44 },
 };
+// Écrit par Claude pendant un brainstorm : un fichier préparé (ou un ancien prompt encore dans le bloc).
+export const estPret = (x) => !!x.prompt.trim() || !!x.fichiers?.some((f) => f.startsWith(".b-vaw/"));
 // Un bloc relié à des fichiers a une ligne de plus en bas pour les ouvrir.
 export const taille = (x) => ({ l: TYPES[x.type].l, h: TYPES[x.type].h + (x.fichiers?.length ? 24 : 0) });
 export const estIA = (b) => b.type === "agent" || b.type === "sous-agent";
@@ -249,7 +251,7 @@ export function controler(w) {
     if (!atteints.has(x.id)) dire("erreur", `« ${nom} » ne reçoit rien : relie-le.`, x.id);
     else if (!utiles.has(x.id)) dire("erreur", `« ${nom} » ne mène pas au résultat.`, x.id);
     if (!x.objectif.trim()) dire("attention", `« ${nom} » n'a pas d'objectif.`, x.id);
-    else if (!x.prompt.trim() && !x.fichiers?.length) dire("attention", `« ${nom} » attend son brainstorm.`, x.id);
+    else if (!estPret(x) && !x.fichiers?.length) dire("attention", `« ${nom} » attend son brainstorm.`, x.id);
   }
   for (const l of w.liens.filter((x) => x.retour))
     if (!Number.isInteger(l.max) || l.max < 1) dire("erreur", "Une boucle n'a pas de limite.", l.id);

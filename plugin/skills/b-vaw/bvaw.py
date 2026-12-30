@@ -10,6 +10,7 @@
 Bibliothèque standard seulement. Le serveur n'écoute que cet ordinateur (127.0.0.1).
 """
 
+import ast
 import json
 import os
 import re
@@ -32,9 +33,10 @@ PERSO = Path.home() / ".b-vaw"  # les données de chacun, hors du plugin : une m
 PORT = int(os.getenv("BVAW_PORT", "4817"))
 ADRESSE = f"http://localhost:{PORT}"
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
-CHAMPS_BLOC = ("nom", "objectif", "brief", "prompt", "modele", "nombre", "fichiers")
+CHAMPS_BLOC = ("nom", "objectif", "brief", "prompt", "code", "modele", "nombre", "fichiers")
 TYPES_BLOC = ("agent", "sous-agent", "script")
 SECRETS = re.compile(r"^\.env|\.(pem|key|pfx|p12)$|^(id_rsa|id_ed25519|credentials|secrets?)\b", re.I)
+PREPARE = ".b-vaw/"  # début du chemin d'un fichier préparé par Claude, rangé dans exports/<workflow>/ et pas dans le projet
 CHAMPS_WORKFLOW = ("nom", "objectif", "projet")
 TAILLE_MAX = 5_000_000
 
@@ -159,8 +161,58 @@ class Atelier:
             cible = workflow if bloc == "-" else next((b for b in workflow["blocs"] if b["id"] == bloc), None)
             if cible is None:
                 raise Refus(404, f"bloc inconnu : {bloc}")
+            champs = dict(champs)
+            prompt, code = champs.pop("prompt", None), champs.pop("code", None)
+            script = cible.get("type") == "script"
+            if prompt and script:
+                raise Refus(400, "ce bloc est un script : écris le vrai code Python et envoie-le dans « code », pas une fiche dans « prompt »")
+            if code and not script:
+                raise Refus(400, "ce bloc est un agent : envoie son prompt dans « prompt », pas « code »")
             cible.update(champs)
+            if prompt is not None:
+                self._ranger(workflow, cible, prompt, ".md")
+            if code is not None:
+                self._ranger(workflow, cible, code, ".py")
             return self.enregistrer(slug, workflow)
+
+    # --- fichiers préparés par Claude ---
+    def _preparation(self, slug: str) -> Path:
+        self._chemin(slug)  # refuse un nom invalide
+        return self.dossier.parent / "exports" / slug
+
+    def _ranger(self, workflow: dict, bloc: dict, texte: str, fin: str) -> None:
+        """Un agent devient un fichier .md, un script un fichier .py, relié au bloc en premier : la page montre le fichier."""
+        if not isinstance(texte, str):
+            raise Refus(400, "le contenu doit être un texte")
+        bloc["prompt"] = ""
+        if not texte.strip():
+            return
+        if fin == ".py":
+            try:
+                ast.parse(texte)
+            except (SyntaxError, ValueError) as erreur:
+                raise Refus(400, f"ce n'est pas du code Python valide : {erreur}") from None
+        dossier = self._preparation(workflow["slug"])
+        dossier.mkdir(parents=True, exist_ok=True)
+        relies = {f for b in workflow["blocs"] if b is not bloc for f in b.get("fichiers") or []}
+        actuels = bloc.get("fichiers") or []
+        miens = [f for f in actuels if f.startswith(PREPARE) and f.endswith(fin)][:1]
+        libres = [f for f in sorted(dossier.glob(f"*{fin}")) if PREPARE + f.name not in relies]
+        # Claude a parfois déjà écrit ce fichier lui-même : on le relie, sans en faire un double.
+        fichier = next((f for f in libres if f.read_text(encoding="utf-8-sig", errors="replace").strip() == texte.strip()), None)
+        if fichier is None:
+            nom = re.sub(r"^\d+[a-z]?-", "", en_slug(bloc["nom"]))  # « 2b. Tri » → « tri »
+            if fin == ".py":  # un nom que Python peut importer
+                nom = re.sub(r"^(?=\d)", "script_", nom.replace("-", "_"))
+            fichier = dossier / (Path(miens[0]).name if miens else nom + fin)
+            numero = 2
+            while not miens and fichier.exists():
+                fichier, numero = dossier / f"{nom}{'_' if fin == '.py' else '-'}{numero}{fin}", numero + 1
+            self._ecrire(fichier, texte)
+        lien = PREPARE + fichier.name
+        # Une ancienne fiche .md n'a plus sa place sur un script : elle reste sur le disque, mais n'est plus reliée.
+        retires = {lien, *miens, *(f for f in actuels if fin == ".py" and f.startswith(PREPARE) and f.endswith(".md"))}
+        bloc["fichiers"] = [lien, *(f for f in actuels if f not in retires)]
 
     def jeter(self, slug: str) -> None:
         """Rien n'est effacé : le fichier part dans workflows/corbeille/."""
@@ -193,6 +245,8 @@ class Atelier:
         workflow = self.lire(slug)
         if not any(chemin in (b.get("fichiers") or []) for b in workflow["blocs"]):
             raise Refus(403, "ce fichier n'est relié à aucun bloc")
+        if chemin.startswith(PREPARE):
+            return self._dans_le_projet(str(self._preparation(slug)), chemin.removeprefix(PREPARE))
         return self._dans_le_projet(workflow.get("projet", ""), chemin)
 
     def lire_fichier(self, slug: str, chemin: str) -> dict:

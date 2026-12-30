@@ -43,8 +43,9 @@ Puis :
 2. Pose 2 à 4 questions ciblées, avec des réponses possibles. Ne redemande pas ce qui est déjà écrit. N'invente jamais une règle métier : demande-la.
 3. Quand c'est clair :
    - **agent ou sous-agent** : utilise **toujours** le skill `prompt-pro-agent` (fourni avec ce plugin) pour écrire le prompt, vérifications comprises, jamais un prompt écrit sans lui. Donne-lui le format d'entrée et de sortie qui colle aux voisins.
-   - **script** : écris une fiche courte : entrées, sorties, règle exacte, cas d'erreur. Pas encore de code.
-4. Montre le résultat. Après son accord, écris-le dans la page : mets les champs dans un fichier JSON du dossier temporaire, puis `BVAW maj <workflow> <bloc> <fichier.json>`. Champs permis : `nom`, `objectif`, `brief`, `prompt`, `modele` (inherit, haiku, sonnet, opus, fable), `nombre`, `fichiers` (chemins relatifs au projet). Après une création, relie chaque bloc à ses fichiers. Ne touche pas au `brief`, c'est son texte. Le bloc passe à « prêt » dès que `prompt` est rempli.
+   - **script** : écris **directement le code Python**, jamais une fiche ni une spec en `.md`. Reprends les vrais noms et formats du projet, préfère la bibliothèque standard et les paquets déjà utilisés, mets en haut 3 à 5 lignes simples : ce qu'il reçoit, ce qu'il rend, que faire en cas d'erreur. Écris-le dans `DONNEES/exports/<workflow>/`, pas dans le projet, et teste-le pour de vrai sur des données d'essai, sans action réelle (envoi, paiement, suppression, appel payant).
+4. Montre le résultat. Après son accord, range-le : mets les champs dans un fichier JSON du dossier temporaire, puis `BVAW maj <workflow> <bloc> <fichier.json>`. Champs permis : `nom`, `objectif`, `brief`, `prompt` (agent ou sous-agent), `code` (script), `modele` (inherit, haiku, sonnet, opus, fable), `nombre`, `fichiers` (chemins relatifs au projet). Après une création, relie chaque bloc à ses fichiers. Ne touche pas au `brief`, c'est son texte.
+   **Agent = un fichier `.md`, script = un fichier `.py`, jamais un texte dans la page** : B-vaw range `prompt` en `.md` et `code` en `.py` dans `DONNEES/exports/<workflow>/`, et relie le fichier au bloc, qui passe à « prêt ». Si tu as déjà écrit ce fichier dans ce dossier, il est relié tel quel. Ensuite, `BVAW lire` montre ce fichier dans `fichiers`, sous le nom `.b-vaw/<fichier>` : lis-le dans ce dossier. Pour le corriger, repasse par `maj`. Avec `fichiers`, garde ces chemins `.b-vaw/…` dans la liste.
 
 ### `workflow` : parler de l'ensemble
 
@@ -52,15 +53,15 @@ Dis ce que tu comprends du schéma, ce qui manque ou coûte trop cher, et propos
 
 ### `creer` : fabriquer les fichiers
 
-1. S'il reste des blocs sans `prompt`, liste-les et propose de les brainstormer d'abord. Pas de prompt inventé.
+1. S'il reste des blocs sans fichier `.b-vaw/…` ni fichier du projet, liste-les et propose de les brainstormer d'abord. Pas de prompt inventé.
 2. Choisis la destination, `projet` :
    - **vide** : demande-la.
-   - **un projet qui impose Spec Kit** (son CLAUDE.md, sa constitution ou `perso.md` le dit) : la création passe **par Spec Kit**, jamais par des fichiers de code écrits directement. Mets d'abord un dossier de préparation dans `DONNEES/exports/<workflow>/` : l'image, un fichier `.md` par prompt (jamais `.xml`), et `plan.md` (ordre, entrées et sorties, boucles, ce qui change par rapport à l'existant), prêt pour Spec Kit. Après son accord, déroule Spec Kit dans le projet (ses skills sont dans `.claude/skills/speckit-*` : ouvre une session dans ce dossier, ou lis leurs `SKILL.md`) : `specify`, `clarify` s'il reste des trous, `plan`, `tasks`, puis `implement`. Montre-lui la spec, puis le plan, et attends son accord à chaque fois avant de continuer. Respecte la constitution du projet.
+   - **un projet qui impose Spec Kit** (son CLAUDE.md, sa constitution ou `perso.md` le dit) : la création passe **par Spec Kit**, jamais par des fichiers de code écrits directement. Mets d'abord un dossier de préparation dans `DONNEES/exports/<workflow>/` : l'image, un fichier `.md` par agent (jamais `.xml`), un fichier `.py` par script, et `plan.md` (ordre, entrées et sorties, boucles, ce qui change par rapport à l'existant), prêt pour Spec Kit. Après son accord, déroule Spec Kit dans le projet (ses skills sont dans `.claude/skills/speckit-*` : ouvre une session dans ce dossier, ou lis leurs `SKILL.md`) : `specify`, `clarify` s'il reste des trous, `plan`, `tasks`, puis `implement`. Montre-lui la spec, puis le plan, et attends son accord à chaque fois avant de continuer. Respecte la constitution du projet.
    - **autre projet** : s'il a Spec Kit (`.specify/`), même chemin. Sinon, propose Spec Kit pour un gros workflow, ou les fichiers ci-dessous.
 3. Montre la liste des fichiers, ceux qui existent déjà et seraient changés, puis **attends son accord**.
 4. Écris :
-   - `.claude/agents/<nom>.md` par agent et sous-agent : en-tête `name`, `description`, `model`, `tools` (le strict nécessaire), puis le `prompt` du bloc tel quel. Si ce prompt commence déjà par un en-tête `---`, garde un seul en-tête : complète le sien.
-   - un script Python par bloc script, d'après sa fiche, avec un petit test que tu lances.
+   - `.claude/agents/<nom>.md` par agent et sous-agent : en-tête `name`, `description`, `model`, `tools` (le strict nécessaire), puis le contenu du fichier `.b-vaw/…` du bloc tel quel. Si ce prompt commence déjà par un en-tête `---`, garde un seul en-tête : complète le sien.
+   - un script Python par bloc script : reprends son fichier `.b-vaw/….py`, adapte les imports au projet, avec un petit test que tu lances.
    - `.claude/skills/<workflow>/SKILL.md`, le chef d'orchestre : objectif, ordre des blocs, ce qui se lance en parallèle, ce que chacun reçoit, `nombre` copies, conditions des flèches, et pour chaque boucle sa condition, son maximum et quoi faire quand il est atteint.
    - copie le fichier `<workflow>.svg` du dossier des workflows à côté de ce SKILL.md.
 5. Dis ce qui est créé, comment le lancer (`/<workflow>`, après avoir rouvert une session si la commande n'apparaît pas) et ce qui n'a pas été testé. Un vrai lancement consomme des appels IA : demande avant.

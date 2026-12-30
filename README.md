@@ -9,7 +9,7 @@ C'est un plugin pour Claude Code. Il ouvre une page web sur ton ordinateur : rie
 ## Ce que ça fait
 
 - **Dessiner** : 3 blocs (agent, sous-agent, script Python) à glisser et relier, et 6 patterns prêts à remplir.
-- **Brainstormer** : un clic sur un bloc, et Claude pose ses questions dans le chat, puis écrit le prompt dans le bloc.
+- **Brainstormer** : un clic sur un bloc, et Claude pose ses questions dans le chat, puis crée le fichier : un `.md` pour un agent, un `.py` pour un script. Un clic l'ouvre.
 - **Dicter** : parler au lieu d'écrire, sans rien envoyer sur Internet.
 - **Voir un projet existant** : Claude lit le code, dessine l'architecture, et chaque bloc ouvre ses fichiers.
 - **Créer** : Claude prépare les fichiers du workflow, et attend un accord avant d'écrire.
