@@ -1,0 +1,14 @@
+{
+  "name": "gabriel-prtt",
+  "description": "Les plugins de Gabriel-prtt",
+  "owner": {
+    "name": "Gabriel-prtt"
+  },
+  "plugins": [
+    {
+      "name": "b-vaw",
+      "source": "./plugin",
+      "description": "Dessiner et préparer des workflows d'agents"
+    }
+  ]
+}

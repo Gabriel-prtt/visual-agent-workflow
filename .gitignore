@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.tmp
+*.log
+.env
+.env.*
+.vscode/
+.idea/
+.claude/
+
+# Les schémas de chacun restent chez lui
+/workflows/
+/exports/

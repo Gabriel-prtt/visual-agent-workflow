@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B-vaw</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <strong class="marque">B-vaw</strong>
+  <select id="choix" aria-label="Workflow ouvert"></select>
+  <button id="nouveau">Nouveau</button>
+  <p id="claude" role="status"></p>
+  <button id="reglages">Réglages</button>
+  <button id="image">Image</button>
+  <button id="creer" class="fort">Créer</button>
+</header>
+<main>
+  <aside id="palette" aria-label="Blocs et patterns">
+    <h2>Blocs</h2>
+    <div id="blocs"></div>
+    <h2>Patterns</h2>
+    <div id="patterns"></div>
+  </aside>
+  <section id="scene" aria-label="Schéma du workflow">
+    <svg id="schema" xmlns="http://www.w3.org/2000/svg"></svg>
+    <p id="astuce"></p>
+    <div id="menu" role="dialog" aria-label="Type du bloc" hidden></div>
+    <button id="poubelle" aria-label="Jeter le bloc sélectionné" title="Glisse un bloc ici pour le jeter">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>
+    </button>
+    <div id="outils">
+      <button id="annuler" title="Ctrl+Z">Annuler</button>
+      <button id="ranger">Ranger</button>
+      <button id="cadrer">Tout voir</button>
+      <button id="moins" aria-label="Dézoomer">−</button>
+      <button id="plus" aria-label="Zoomer">+</button>
+    </div>
+  </section>
+  <aside id="panneau" aria-label="Réglages"></aside>
+</main>
+<dialog id="dialogue">
+  <form method="dialog">
+    <label for="nom-neuf">Nom du workflow</label>
+    <input id="nom-neuf" maxlength="60" autocomplete="off" placeholder="Veille du matin">
+    <menu><button value="non" formnovalidate>Annuler</button><button value="oui" class="fort">Ouvrir le schéma</button></menu>
+  </form>
+</dialog>
+<dialog id="lecteur" aria-label="Fichier relié au bloc"></dialog>
+<p id="message" role="alert" hidden></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>

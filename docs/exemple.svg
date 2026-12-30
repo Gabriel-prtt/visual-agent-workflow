@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1688" height="506" viewBox="-32 -226 1688 506" font-family="'Segoe UI', system-ui, sans-serif"><rect x="-32" y="-226" width="1688" height="506" fill="#000000"/><defs><marker id="f" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a0a9a4"/></marker><marker id="f-boucle" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f09a62"/></marker><marker id="f-pris" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#aaa3f2"/></marker></defs><g data-lien="34413fe9" tabindex="0" role="button" aria-label="Flèche de Collecte vers Articles" style="cursor:pointer">
+      <path d="M386 0C416 0 401 -140 431 -140" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M386 0C416 0 401 -140 431 -140" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-lien="e77acc6c" tabindex="0" role="button" aria-label="Flèche de Collecte vers Vidéos" style="cursor:pointer">
+      <path d="M386 0C416 0 401 0 431 0" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M386 0C416 0 401 0 431 0" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-lien="460e58c7" tabindex="0" role="button" aria-label="Flèche de Collecte vers Forums" style="cursor:pointer">
+      <path d="M386 0C416 0 401 140 431 140" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M386 0C416 0 401 140 431 140" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-lien="204ea657" tabindex="0" role="button" aria-label="Flèche de Articles vers Synthèse" style="cursor:pointer">
+      <path d="M654 -140C684 -140 669 0 699 0" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M654 -140C684 -140 669 0 699 0" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-lien="d99dedf9" tabindex="0" role="button" aria-label="Flèche de Vidéos vers Synthèse" style="cursor:pointer">
+      <path d="M654 0C684 0 669 0 699 0" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M654 0C684 0 669 0 699 0" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-lien="052b0636" tabindex="0" role="button" aria-label="Flèche de Forums vers Synthèse" style="cursor:pointer">
+      <path d="M654 140C684 140 669 0 699 0" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M654 140C684 140 669 0 699 0" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-lien="003e31c7" tabindex="0" role="button" aria-label="Flèche de Synthèse vers Vérificateur" style="cursor:pointer">
+      <path d="M922 0C952 0 937 0 967 0" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M922 0C952 0 937 0 967 0" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-lien="f48c35b4" tabindex="0" role="button" aria-label="Flèche de Vérificateur vers Envoi" style="cursor:pointer">
+      <path d="M1190 0C1220 0 1205 0 1235 0" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M1190 0C1220 0 1205 0 1235 0" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-lien="fcfa8cb3" tabindex="0" role="button" aria-label="Flèche de Vérificateur vers Synthèse" style="cursor:pointer">
+      <path d="M1080 54V80Q1080 92 1068 92H824Q812 92 812 80V63" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M1080 54V80Q1080 92 1068 92H824Q812 92 812 80V63" fill="none" stroke="#f09a62" stroke-width="2" marker-end="url(#f-boucle)"/>
+      <rect x="893.837890625" y="81" width="104.32421875" height="22" rx="6" fill="#000000"/><text x="946" y="96" text-anchor="middle" font-size="12" fill="#f09a62">à corriger, max 2</text></g><g data-lien="f2e9d97a" tabindex="0" role="button" aria-label="Flèche de Départ vers Collecte" style="cursor:pointer">
+      <path d="M118 0C148 0 133 0 163 0" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M118 0C148 0 133 0 163 0" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-lien="5b670fab" tabindex="0" role="button" aria-label="Flèche de Envoi vers Résultat" style="cursor:pointer">
+      <path d="M1458 0C1488 0 1473 0 1503 0" fill="none" stroke="transparent" stroke-width="26"/>
+      <path d="M1458 0C1488 0 1473 0 1503 0" fill="none" stroke="#a0a9a4" stroke-width="2" marker-end="url(#f)"/>
+      </g><g data-bloc="54095124" tabindex="0" role="button" aria-label="Départ : Départ" style="cursor:pointer"><rect x="0" y="-22" width="112" height="44" rx="22" fill="#e9ecea" stroke="none" stroke-width="4"/>
+    <text x="56" y="5" text-anchor="middle" fill="#000000" font-weight="600" font-size="14">Départ</text></g><g data-port="54095124" style="cursor:crosshair"><circle cx="112" cy="0" r="15" fill="transparent"/><circle cx="112" cy="0" r="6" fill="#0e0f0f" stroke="#a0a9a4" stroke-width="2"/></g><g data-bloc="6b4298a8" tabindex="0" role="button" aria-label="Script Python : Collecte" style="cursor:pointer"><rect x="172" y="-54" width="208" height="108" fill="#0e0f0f" rx="10" stroke="#3a403d" stroke-width="1.5"/>
+    <path d="M182 -54h188a10 10 0 0 1 10 10v18h-208v-18a10 10 0 0 1 10 -10z" fill="#123c31"/>
+    <text x="185" y="-35" font-size="13.5" font-weight="600" fill="#e9ecea">Collecte</text>
+    
+    <circle cx="363" cy="-40" r="5" fill="#5dcaa5" stroke="#5dcaa5" stroke-width="2"><title>déjà codé</title></circle>
+    <text x="185" y="-8" font-size="12" fill="#a0a9a4">Récupère les nouveautés de la</text><text x="185" y="8" font-size="12" fill="#a0a9a4">veille</text><g data-fichier="6b4298a8"><title>Voir agents/collecte.py</title><path d="M173 28h206v16a9 9 0 0 1 -9 9h-188a9 9 0 0 1 -9 -9z" fill="#3a403d" fill-opacity=".45"/>
+    <path d="M186 34h6l4 4v9h-10z" fill="none" stroke="#e9ecea" stroke-width="1.4"/>
+    <text x="203" y="45" font-size="12" fill="#e9ecea" text-decoration="underline">collecte.py</text><text x="368" y="45" text-anchor="end" font-size="12" fill="#a0a9a4"></text></g></g><g data-port="6b4298a8" style="cursor:crosshair"><circle cx="380" cy="0" r="15" fill="transparent"/><circle cx="380" cy="0" r="6" fill="#0e0f0f" stroke="#a0a9a4" stroke-width="2"/></g><g data-bloc="c438230c" tabindex="0" role="button" aria-label="Sous-agent : Articles" style="cursor:pointer"><rect x="440" y="-194" width="208" height="108" fill="#0e0f0f" rx="10" stroke="#3a403d" stroke-width="1.5"/>
+    <path d="M450 -194h188a10 10 0 0 1 10 10v18h-208v-18a10 10 0 0 1 10 -10z" fill="#2a2750"/>
+    <text x="453" y="-175" font-size="13.5" font-weight="600" fill="#e9ecea">Articles</text>
+    
+    <circle cx="631" cy="-180" r="5" fill="#aaa3f2" stroke="#aaa3f2" stroke-width="2"><title>déjà codé</title></circle>
+    <text x="453" y="-148" font-size="12" fill="#a0a9a4">Résume les articles</text><g data-fichier="c438230c"><title>Voir agents/articles.md</title><path d="M441 -112h206v16a9 9 0 0 1 -9 9h-188a9 9 0 0 1 -9 -9z" fill="#3a403d" fill-opacity=".45"/>
+    <path d="M454 -106h6l4 4v9h-10z" fill="none" stroke="#e9ecea" stroke-width="1.4"/>
+    <text x="471" y="-95" font-size="12" fill="#e9ecea" text-decoration="underline">articles.md</text><text x="636" y="-95" text-anchor="end" font-size="12" fill="#a0a9a4"></text></g></g><g data-port="c438230c" style="cursor:crosshair"><circle cx="648" cy="-140" r="15" fill="transparent"/><circle cx="648" cy="-140" r="6" fill="#0e0f0f" stroke="#a0a9a4" stroke-width="2"/></g><g data-bloc="12cf3974" tabindex="0" role="button" aria-label="Sous-agent : Vidéos" style="cursor:pointer"><rect x="440" y="-54" width="208" height="108" fill="#0e0f0f" rx="10" stroke="#3a403d" stroke-width="1.5"/>
+    <path d="M450 -54h188a10 10 0 0 1 10 10v18h-208v-18a10 10 0 0 1 10 -10z" fill="#2a2750"/>
+    <text x="453" y="-35" font-size="13.5" font-weight="600" fill="#e9ecea">Vidéos</text>
+    
+    <circle cx="631" cy="-40" r="5" fill="#aaa3f2" stroke="#aaa3f2" stroke-width="2"><title>déjà codé</title></circle>
+    <text x="453" y="-8" font-size="12" fill="#a0a9a4">Résume les vidéos</text><g data-fichier="12cf3974"><title>Voir agents/videos.md</title><path d="M441 28h206v16a9 9 0 0 1 -9 9h-188a9 9 0 0 1 -9 -9z" fill="#3a403d" fill-opacity=".45"/>
+    <path d="M454 34h6l4 4v9h-10z" fill="none" stroke="#e9ecea" stroke-width="1.4"/>
+    <text x="471" y="45" font-size="12" fill="#e9ecea" text-decoration="underline">videos.md</text><text x="636" y="45" text-anchor="end" font-size="12" fill="#a0a9a4"></text></g></g><g data-port="12cf3974" style="cursor:crosshair"><circle cx="648" cy="0" r="15" fill="transparent"/><circle cx="648" cy="0" r="6" fill="#0e0f0f" stroke="#a0a9a4" stroke-width="2"/></g><g data-bloc="119aa07f" tabindex="0" role="button" aria-label="Sous-agent : Forums" style="cursor:pointer"><rect x="440" y="86" width="208" height="108" fill="#0e0f0f" rx="10" stroke="#3a403d" stroke-width="1.5"/>
+    <path d="M450 86h188a10 10 0 0 1 10 10v18h-208v-18a10 10 0 0 1 10 -10z" fill="#2a2750"/>
+    <text x="453" y="105" font-size="13.5" font-weight="600" fill="#e9ecea">Forums</text>
+    
+    <circle cx="631" cy="100" r="5" fill="#aaa3f2" stroke="#aaa3f2" stroke-width="2"><title>déjà codé</title></circle>
+    <text x="453" y="132" font-size="12" fill="#a0a9a4">Repère les questions des gens</text><g data-fichier="119aa07f"><title>Voir agents/forums.md</title><path d="M441 168h206v16a9 9 0 0 1 -9 9h-188a9 9 0 0 1 -9 -9z" fill="#3a403d" fill-opacity=".45"/>
+    <path d="M454 174h6l4 4v9h-10z" fill="none" stroke="#e9ecea" stroke-width="1.4"/>
+    <text x="471" y="185" font-size="12" fill="#e9ecea" text-decoration="underline">forums.md</text><text x="636" y="185" text-anchor="end" font-size="12" fill="#a0a9a4"></text></g></g><g data-port="119aa07f" style="cursor:crosshair"><circle cx="648" cy="140" r="15" fill="transparent"/><circle cx="648" cy="140" r="6" fill="#0e0f0f" stroke="#a0a9a4" stroke-width="2"/></g><g data-bloc="83c5e7f6" tabindex="0" role="button" aria-label="Agent : Synthèse" style="cursor:pointer"><rect x="708" y="-54" width="208" height="108" fill="#0e0f0f" rx="10" stroke="#3a403d" stroke-width="1.5"/>
+    <path d="M718 -54h188a10 10 0 0 1 10 10v18h-208v-18a10 10 0 0 1 10 -10z" fill="#aaa3f2"/>
+    <text x="721" y="-35" font-size="13.5" font-weight="600" fill="#000000">Synthèse</text>
+    
+    <circle cx="899" cy="-40" r="5" fill="#000000" stroke="#000000" stroke-width="2"><title>déjà codé</title></circle>
+    <text x="721" y="-8" font-size="12" fill="#a0a9a4">Écrit le résumé du jour</text><g data-fichier="83c5e7f6"><title>Voir agents/synthese.md</title><path d="M709 28h206v16a9 9 0 0 1 -9 9h-188a9 9 0 0 1 -9 -9z" fill="#3a403d" fill-opacity=".45"/>
+    <path d="M722 34h6l4 4v9h-10z" fill="none" stroke="#e9ecea" stroke-width="1.4"/>
+    <text x="739" y="45" font-size="12" fill="#e9ecea" text-decoration="underline">synthese.md</text><text x="904" y="45" text-anchor="end" font-size="12" fill="#a0a9a4"></text></g></g><g data-port="83c5e7f6" style="cursor:crosshair"><circle cx="916" cy="0" r="15" fill="transparent"/><circle cx="916" cy="0" r="6" fill="#0e0f0f" stroke="#a0a9a4" stroke-width="2"/></g><g data-bloc="4fac464b" tabindex="0" role="button" aria-label="Agent : Vérificateur" style="cursor:pointer"><rect x="976" y="-54" width="208" height="108" fill="#0e0f0f" rx="10" stroke="#3a403d" stroke-width="1.5"/>
+    <path d="M986 -54h188a10 10 0 0 1 10 10v18h-208v-18a10 10 0 0 1 10 -10z" fill="#aaa3f2"/>
+    <text x="989" y="-35" font-size="13.5" font-weight="600" fill="#000000">Vérificateur</text>
+    
+    <circle cx="1167" cy="-40" r="5" fill="#000000" stroke="#000000" stroke-width="2"><title>déjà codé</title></circle>
+    <text x="989" y="-8" font-size="12" fill="#a0a9a4">Cherche les erreurs et les oublis</text><g data-fichier="4fac464b"><title>Voir agents/verificateur.md</title><path d="M977 28h206v16a9 9 0 0 1 -9 9h-188a9 9 0 0 1 -9 -9z" fill="#3a403d" fill-opacity=".45"/>
+    <path d="M990 34h6l4 4v9h-10z" fill="none" stroke="#e9ecea" stroke-width="1.4"/>
+    <text x="1007" y="45" font-size="12" fill="#e9ecea" text-decoration="underline">verificateur.md</text><text x="1172" y="45" text-anchor="end" font-size="12" fill="#a0a9a4"></text></g></g><g data-port="4fac464b" style="cursor:crosshair"><circle cx="1184" cy="0" r="15" fill="transparent"/><circle cx="1184" cy="0" r="6" fill="#0e0f0f" stroke="#a0a9a4" stroke-width="2"/></g><g data-bloc="9028afa9" tabindex="0" role="button" aria-label="Script Python : Envoi" style="cursor:pointer"><rect x="1244" y="-54" width="208" height="108" fill="#0e0f0f" rx="10" stroke="#3a403d" stroke-width="1.5"/>
+    <path d="M1254 -54h188a10 10 0 0 1 10 10v18h-208v-18a10 10 0 0 1 10 -10z" fill="#123c31"/>
+    <text x="1257" y="-35" font-size="13.5" font-weight="600" fill="#e9ecea">Envoi</text>
+    
+    <circle cx="1435" cy="-40" r="5" fill="#5dcaa5" stroke="#5dcaa5" stroke-width="2"><title>déjà codé</title></circle>
+    <text x="1257" y="-8" font-size="12" fill="#a0a9a4">Met le résumé en page</text><g data-fichier="9028afa9"><title>Voir agents/envoi.py</title><path d="M1245 28h206v16a9 9 0 0 1 -9 9h-188a9 9 0 0 1 -9 -9z" fill="#3a403d" fill-opacity=".45"/>
+    <path d="M1258 34h6l4 4v9h-10z" fill="none" stroke="#e9ecea" stroke-width="1.4"/>
+    <text x="1275" y="45" font-size="12" fill="#e9ecea" text-decoration="underline">envoi.py</text><text x="1440" y="45" text-anchor="end" font-size="12" fill="#a0a9a4"></text></g></g><g data-port="9028afa9" style="cursor:crosshair"><circle cx="1452" cy="0" r="15" fill="transparent"/><circle cx="1452" cy="0" r="6" fill="#0e0f0f" stroke="#a0a9a4" stroke-width="2"/></g><g data-bloc="1f845b17" tabindex="0" role="button" aria-label="Résultat : Résultat" style="cursor:pointer"><rect x="1512" y="-22" width="112" height="44" rx="22" fill="#e9ecea" stroke="none" stroke-width="4"/>
+    <text x="1568" y="5" text-anchor="middle" fill="#000000" font-weight="600" font-size="14">Résultat</text></g></svg>
