@@ -1,12 +1,15 @@
 """Tests du serveur : python -m unittest discover tests"""
 
+import contextlib
 import http.client
+import io
 import json
 import os
 import sys
 import tempfile
 import threading
 import unittest
+import urllib.request
 from pathlib import Path
 from unittest import mock
 
@@ -86,6 +89,42 @@ class TestAtelier(unittest.TestCase):
         for champs in ({"id": "x"}, {"type": "script"}, ["prompt"]):
             with self.assertRaises(bvaw.Refus):
                 self.a.modifier(w["slug"], "b1", champs)
+
+    def test_mauvais_type_refuse(self):
+        w = self.a.creer(workflow())
+        for champs in ({"objectif": None}, {"fichiers": "a.py"}, {"fichiers": [1]}, {"nombre": "3"}, {"nombre": True}, {"nombre": 0}, {"modele": "gpt"}):
+            with self.assertRaises(bvaw.Refus, msg=champs):
+                self.a.modifier(w["slug"], "b1", champs)
+            with self.assertRaises(bvaw.Refus, msg=champs):
+                self.a.importer({"nom": "x", "blocs": [{"cle": "a", "type": "agent", "nom": "A", **champs}]})
+        self.a.modifier(w["slug"], "b1", {"objectif": "", "fichiers": [], "nombre": 20, "modele": "opus"})
+
+    def test_un_fichier_abime_ne_bloque_pas_les_autres(self):
+        self.a.creer(workflow())
+        (self.dossier / "casse.json").write_text("{", encoding="utf-8")
+        (self.dossier / "liste.json").write_text("[]", encoding="utf-8")
+        (self.dossier / ".demandes.json").write_text("{", encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as erreurs:
+            a = bvaw.Atelier(self.dossier)
+            self.assertEqual([w["slug"] for w in a.liste()], ["mon-agent-ete"])
+        self.assertIn("casse.json", erreurs.getvalue())
+        self.assertEqual(a.file, [])
+
+    def test_fichiers_de_secrets_refuses(self):
+        projet = self.dossier / "projet"
+        secrets = (".env", ".env.local", "prod.env", "config.env", "api_key.txt", "secret_key.txt", "token.json", "my_credentials.json", "client_secret_12.json",
+                   "service-account.json", "mot_de_passe.txt", ".npmrc", ".netrc", ".pypirc", ".git-credentials", "id_rsa", "id_ecdsa", "cle.key",
+                   "cert.p12", "credentials.json", ".git/config", "sous/.ssh/config")  # fmt: skip
+        normaux = ("token.py", "tokenizer.json", "environment.py", "agents/secretaire.md", "keyboard.js", "package.json", ".gitignore")
+        for nom in secrets + normaux:
+            (projet / nom).parent.mkdir(parents=True, exist_ok=True)
+            (projet / nom).write_text("x")
+        for nom in secrets:
+            with self.assertRaises(bvaw.Refus, msg=nom) as refus:
+                self.a._dans_le_projet(str(projet), nom)
+            self.assertEqual(refus.exception.code, 403, nom)
+        for nom in normaux:
+            self.assertTrue(self.a._dans_le_projet(str(projet), nom).is_file(), nom)
 
     def test_file_des_demandes(self):
         slug = self.a.creer(workflow())["slug"]
@@ -170,6 +209,17 @@ class TestServeur(unittest.TestCase):
         self.assertEqual(self.demander("POST", "/api/workflows", workflow(), **{"Content-Type": "text/plain"})[0], 415)
         for chemin in ("/../bvaw.py", "/..%5cbvaw.py", "//etc/passwd", "/C:/Windows/win.ini"):
             self.assertEqual(self.demander("GET", chemin)[0], 404, chemin)
+
+    def test_un_autre_site_ne_prend_pas_l_ecoute(self):
+        atelier = self.serveur.RequestHandlerClass.atelier
+        atelier.attendre(0, "claude", True)
+        # Une image ou un lien d'un autre site : une lecture simple, sans le type JSON.
+        self.assertEqual(self.demander("GET", "/api/attendre?qui=pirate&premiere=1", **{"Content-Type": "text/plain"})[0], 415)
+        self.assertEqual(atelier.titulaire, "claude")
+
+    def test_la_page_ne_s_affiche_pas_dans_un_autre_site(self):
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.serveur.server_port}/", timeout=5) as r:
+            self.assertIn("frame-ancestors 'none'", r.headers["Content-Security-Policy"])
 
 
 if __name__ == "__main__":

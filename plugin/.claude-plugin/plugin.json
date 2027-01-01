@@ -1,12 +1,13 @@
 {
   "name": "b-vaw",
   "displayName": "B-vaw",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Dessine des workflows d'agents dans une petite interface locale, les prépare avec Claude, et montre l'architecture d'un projet avec ses fichiers cliquables.",
   "author": {
     "name": "Gabriel-prtt"
   },
   "repository": "https://github.com/Gabriel-prtt/visual-agent-workflow",
+  "license": "MIT",
   "keywords": [
     "agents",
     "workflow",

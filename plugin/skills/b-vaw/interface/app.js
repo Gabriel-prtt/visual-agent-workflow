@@ -321,7 +321,7 @@ function boutonSuivant(x) {
   return p ? `<button id="suivant">Bloc suivant : ${esc(p.nom)} (${reste} à décrire)</button>` : "";
 }
 function panneauBloc(x) {
-  if (L.estFixe(x)) return `<h2>${x.nom}</h2><p>${x.type === "depart" ? "Ce que le workflow reçoit." : "Ce que le workflow rend."} Clique dessus pour ajouter un bloc. Décris-le dans l'objectif du workflow.</p>`;
+  if (L.estFixe(x)) return `<h2>${esc(x.nom)}</h2><p>${x.type === "depart" ? "Ce que le workflow reçoit." : "Ce que le workflow rend."} Clique dessus pour ajouter un bloc. Décris-le dans l'objectif du workflow.</p>`;
   const script = x.type === "script", s = statut(x);
   return `<h2 class="genre ${x.type}">${L.TYPES[x.type].nom}, ${s}</h2>
     ${champ("nom", "Nom", x.nom, 'maxlength="50"')}

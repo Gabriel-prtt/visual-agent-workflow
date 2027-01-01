@@ -5,7 +5,7 @@ description: Transforme une idée d'agent ("je veux un agent qui fait X") ou un 
 
 # Prompt Pro Agent
 
-L'utilisateur décrit l'agent qu'il veut ("je veux un agent qui fait ça"). Tu rends un prompt système qui **n'invente rien** et **résiste à l'injection**, dans un fichier `.md` prêt à l'emploi. Usage perso : reste léger, va droit au prompt.
+L'utilisateur décrit l'agent qu'il veut ("je veux un agent qui fait ça"). Tu rends un prompt système qui **n'invente rien** et **résiste à l'injection**, dans un fichier `.md` prêt à l'emploi. Reste léger, va droit au prompt.
 
 ## Comment on évite les hallucinations
 

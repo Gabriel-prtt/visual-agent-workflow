@@ -25,7 +25,7 @@ C'est un plugin pour Claude Code. Il ouvre une page web sur ton ordinateur : rie
 
 ## Installer
 
-1. Installe [Claude Code](https://code.claude.com/docs) et [Python](https://www.python.org/downloads/) 3 récent. Sous Windows, coche « Add python.exe to PATH » pendant l'installation de Python.
+1. Installe [Claude Code](https://code.claude.com/docs) 2.1.275 ou plus et [Python](https://www.python.org/downloads/) 3.10 ou plus. Sous Windows, coche « Add python.exe to PATH » pendant l'installation de Python.
 2. Dans Claude Code, tape :
 
    ```
@@ -35,7 +35,7 @@ C'est un plugin pour Claude Code. Il ouvre une page web sur ton ordinateur : rie
 3. Tape `/reload-plugins`, ou rouvre une conversation.
 4. Tape `/b-vaw:b-vaw` : la page s'ouvre.
 
-Testé sous Windows avec Python 3.14. Pas encore essayé sous Mac ni Linux.
+Testé sous Windows avec Python 3.14. Les tests passent aussi sous Linux ; pas encore essayé sous Mac.
 
 Le plugin apporte deux skills : `b-vaw`, et `prompt-pro-agent` qui écrit les prompts des agents.
 
@@ -82,8 +82,9 @@ Le nom d'un skill de plugin s'écrit `/plugin:skill`. Dans la suite, `/b-vaw` d�
 
 ## Sécurité
 
-- Le serveur n'écoute que cet ordinateur (`127.0.0.1`) et refuse les demandes d'un autre site.
-- La page ne lit que les fichiers reliés à un bloc, dans le dossier du projet, jamais un `.env` ni une clé.
+- Le serveur n'écoute que cet ordinateur (`127.0.0.1`), refuse les demandes d'un autre site et ne s'affiche pas dans une autre page.
+- La page ne lit que les fichiers reliés à un bloc, dans le dossier du projet.
+- Elle refuse les fichiers de secrets courants (`.env`, clés, `token.json`, dossier `.git`…), reconnus à leur nom. Un mot de passe écrit dans un fichier ordinaire reste visible.
 - Elle ne lance jamais un fichier et ne modifie pas les projets dessinés.
 
 ## Tests
@@ -99,3 +100,7 @@ node --test tests/logique.test.mjs
 ## Faire évoluer
 
 Pour publier une nouvelle version, change `version` dans `plugin/.claude-plugin/plugin.json` : sans ça, ceux qui l'ont installé ne reçoivent pas la mise à jour. Vérifie avec `claude plugin validate ./plugin`.
+
+## Licence
+
+[MIT](LICENSE) : tu peux utiliser, modifier et partager ce code, en gardant la mention de licence.

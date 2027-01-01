@@ -35,7 +35,21 @@ ADRESSE = f"http://localhost:{PORT}"
 TYPES = {".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml"}
 CHAMPS_BLOC = ("nom", "objectif", "brief", "prompt", "code", "modele", "nombre", "fichiers")
 TYPES_BLOC = ("agent", "sous-agent", "script")
-SECRETS = re.compile(r"^\.env|\.(pem|key|pfx|p12)$|^(id_rsa|id_ed25519|credentials|secrets?)\b", re.I)
+MODELES = ("inherit", "haiku", "sonnet", "opus", "fable")
+DOSSIERS_SECRETS = {".git", ".ssh", ".aws", ".gnupg"}
+SECRETS = re.compile(
+    r"^\.env|\.env(?![a-z0-9])"  # .env, .env.local, prod.env
+    r"|\.(pem|key|pfx|p12|ppk|jks|keystore|kdbx)\W*$"  # clés et coffres
+    r"|^id_(rsa|dsa|ecdsa|ed25519)|^(credentials|secrets?)\b"
+    r"|^(\.git-credentials|\.npmrc|\.pypirc|[._]netrc|\.pgpass|\.htpasswd)"
+    # api_key.txt ou token.json, mais pas token.py : du code peut parler de jetons sans en contenir
+    r"|(^|[^a-z])(secrets?|credentials?|passwords?|passwd|tokens?|(api|private)[-_ ]?keys?|service[-_ ]?account|mots?[-_ ]de[-_ ]passe)"
+    r"([^a-z].*)?\.(txt|json|ya?ml|toml|ini|cfg|conf|csv|xml|bak)\W*$",
+    re.I,
+)
+# La page ne charge que ses propres fichiers, n'exécute aucun code glissé dans un texte, et ne s'affiche pas dans un autre site.
+PROTECTION = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
+              "object-src 'none'; base-uri 'none'; frame-ancestors 'none'")  # fmt: skip
 PREPARE = ".b-vaw/"  # début du chemin d'un fichier préparé par Claude, rangé dans exports/<workflow>/ et pas dans le projet
 CHAMPS_WORKFLOW = ("nom", "objectif", "projet")
 TAILLE_MAX = 5_000_000
@@ -77,6 +91,29 @@ def en_slug(nom: str) -> str:
     return slug
 
 
+def est_secret(racine: Path, fichier: Path) -> bool:
+    """D'après les noms seulement : le contenu n'est pas examiné."""
+    morceaux = fichier.relative_to(racine).parts
+    dossiers = {m.lower() for m in (*racine.parts, *morceaux)}
+    # « : » dans un nom désigne un flux caché sous Windows (prod.env::$DATA)
+    return bool(dossiers & DOSSIERS_SECRETS) or any(":" in m for m in morceaux) or bool(SECRETS.search(fichier.name))
+
+
+def verifier_champs(champs: dict) -> None:
+    """Une valeur du mauvais type empêcherait la page de s'ouvrir."""
+    for nom, valeur in champs.items():
+        if nom == "fichiers":
+            bon, attendu = isinstance(valeur, list) and all(isinstance(f, str) for f in valeur), "une liste de chemins"
+        elif nom == "nombre":
+            bon, attendu = type(valeur) is int and 1 <= valeur <= 20, "un entier de 1 à 20"
+        elif nom == "modele":
+            bon, attendu = valeur in MODELES, f"un de ces modèles : {', '.join(MODELES)}"
+        else:
+            bon, attendu = isinstance(valeur, str), "un texte"
+        if not bon:
+            raise Refus(400, f"« {nom} » doit être {attendu}")
+
+
 class Atelier:
     """Les workflows sur le disque, et la file des demandes faites à Claude."""
 
@@ -85,7 +122,7 @@ class Atelier:
         self.dossier.mkdir(parents=True, exist_ok=True)
         self.fichier_file = self.dossier / ".demandes.json"
         self.verrou = threading.Condition(threading.RLock())
-        self.file = self._lire(self.fichier_file) if self.fichier_file.exists() else []
+        self.file = self._lire_ou_rien(self.fichier_file, list) or []
         self.en_cours = None
         self.ecouteurs = 0
         self.derniere_ecoute = 0.0
@@ -95,6 +132,19 @@ class Atelier:
     @staticmethod
     def _lire(chemin: Path):
         return json.loads(chemin.read_text(encoding="utf-8"))
+
+    def _lire_ou_rien(self, chemin: Path, type_: type):
+        """Un fichier abîmé est ignoré et signalé : il ne doit pas bloquer les autres."""
+        if not chemin.exists():
+            return None
+        try:
+            contenu = self._lire(chemin)
+        except (OSError, ValueError):
+            contenu = None
+        if isinstance(contenu, type_):
+            return contenu
+        print(f"Fichier illisible, ignoré : {chemin}", file=sys.stderr, flush=True)
+        return None
 
     @staticmethod
     def _ecrire(chemin: Path, contenu) -> None:
@@ -112,7 +162,8 @@ class Atelier:
     def liste(self) -> list[dict]:
         with self.verrou:
             fichiers = sorted(self.dossier.glob("*.json"), key=lambda f: f.stat().st_mtime, reverse=True)
-            return [{"slug": f.stem, "nom": self._lire(f).get("nom", f.stem)} for f in fichiers if not f.name.startswith(".")]
+            lus = [(f.stem, self._lire_ou_rien(f, dict)) for f in fichiers if not f.name.startswith(".")]
+            return [{"slug": slug, "nom": w.get("nom", slug)} for slug, w in lus if w is not None]
 
     def lire(self, slug: str) -> dict:
         with self.verrou:
@@ -156,6 +207,7 @@ class Atelier:
         inconnus = [c for c in champs if c not in permis] if isinstance(champs, dict) else ["?"]
         if inconnus:
             raise Refus(400, f"champs refusés : {', '.join(inconnus)} (permis : {', '.join(permis)})")
+        verifier_champs(champs)
         with self.verrou:
             workflow = self.lire(slug)
             cible = workflow if bloc == "-" else next((b for b in workflow["blocs"] if b["id"] == bloc), None)
@@ -234,7 +286,7 @@ class Atelier:
         fichier = (racine / chemin).resolve()
         if not fichier.is_relative_to(racine):
             raise Refus(403, "ce fichier est en dehors du projet")
-        if SECRETS.search(fichier.name):
+        if est_secret(racine, fichier):
             raise Refus(403, "ce fichier peut contenir des secrets : je ne l'ouvre pas")
         if not fichier.is_file():
             raise Refus(404, f"fichier introuvable : {chemin}")
@@ -265,11 +317,18 @@ class Atelier:
             raise Refus(400, "il faut au moins un bloc")
         projet, erreurs, ids, blocs = str(plan.get("projet") or ""), [], {}, []
         for b in plan["blocs"]:
+            if not isinstance(b, dict):
+                raise Refus(400, "chaque bloc doit être un objet")
             cle, type_ = b.get("cle"), b.get("type")
             if not cle or cle in ids or type_ not in TYPES_BLOC or not b.get("nom"):
                 erreurs.append(f"bloc invalide ou en double : {cle} (type {type_})")
                 continue
             ids[cle] = secrets.token_hex(4)
+            try:
+                verifier_champs({c: b[c] for c in ("nom", "objectif", "modele", "nombre", "fichiers") if c in b})
+            except Refus as refus:
+                erreurs.append(f"{cle} : {refus}")
+                continue
             for chemin in b.get("fichiers", []):
                 try:
                     self._dans_le_projet(projet, chemin)
@@ -390,11 +449,17 @@ class Requete(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(corps)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", PROTECTION)
         self.end_headers()
         self.wfile.write(corps)
 
     def _json(self, contenu, code: int = 200) -> None:
         self._repondre(code, json.dumps(contenu, ensure_ascii=False).encode(), "application/json")
+
+    def _exiger_json(self) -> None:
+        """Le type JSON oblige un autre site à demander la permission au navigateur, qui la refuse. Vaut aussi pour les lectures."""
+        if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+            raise Refus(415, "JSON attendu")
 
     def _corps(self):
         taille = int(self.headers.get("Content-Length") or 0)
@@ -402,9 +467,7 @@ class Requete(BaseHTTPRequestHandler):
             self.close_connection = True
             raise Refus(413, "trop gros")
         brut = self.rfile.read(taille)
-        # Le type JSON oblige un autre site à demander la permission au navigateur, qui la refuse.
-        if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
-            raise Refus(415, "JSON attendu")
+        self._exiger_json()
         try:
             return json.loads(brut)
         except ValueError:
@@ -418,7 +481,7 @@ class Requete(BaseHTTPRequestHandler):
             adresse = urlparse(self.path)
             morceaux = [m for m in adresse.path.split("/") if m]
             if morceaux[:1] == ["api"]:
-                corps = self._corps() if self.command in ("POST", "PUT", "DELETE") else None
+                corps = self._exiger_json() if self.command == "GET" else self._corps()
                 self._json(self._api(self.command, morceaux[1:], parse_qs(adresse.query), corps))
             elif self.command == "GET":
                 self._fichier(adresse.path)
